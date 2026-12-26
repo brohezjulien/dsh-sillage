@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Sillage",
+    "description": "Toile de recherche de la trajectoire de l’agent et mémoire du tour : cartes d’étapes, sources, radio mémoire, graphe Hindsight optionnel.",
+    "detail": "docs/DETAIL.md"
+  }
+}

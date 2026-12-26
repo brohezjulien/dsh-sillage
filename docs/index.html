@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sillage — the search behind the answer</title>
+  <meta name="description" content="Sillage turns the real trajectory of a DeepSeek Harness turn into a live search web: step cards, sources, and the turn's memory. An independent proposal for native integration.">
+  <style>
+    :root {
+      --night: #071a24;
+      --night-deep: #041219;
+      --panel: #0d2b37;
+      --bone: #f2eee4;
+      --mist: #9eb1b7;
+      --faint: #6e858d;
+      --sea: #7de4ce;
+      --amber: #f0b35e;
+      --line: rgba(242, 238, 228, 0.16);
+      --line-soft: rgba(242, 238, 228, 0.09);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --measure: 66ch;
+      --rail: 96px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { background: var(--night); color-scheme: dark; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1100px 780px at 86% -8%, rgba(45, 126, 137, 0.22), transparent 65%),
+        radial-gradient(900px 700px at -8% 32%, rgba(20, 67, 85, 0.22), transparent 70%),
+        var(--night);
+      color: var(--bone);
+      font-family: var(--sans);
+      font-size: 18px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection { background: rgba(125, 228, 206, 0.3); color: var(--bone); }
+
+    a { color: var(--sea); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    a:hover { color: var(--bone); }
+    a:focus-visible, button:focus-visible, video:focus-visible {
+      outline: 2px solid var(--sea);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .page {
+      width: min(1280px, 100%);
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    .site-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 38px 0 26px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .brand {
+      font-family: var(--serif);
+      font-size: 30px;
+      letter-spacing: -0.02em;
+      color: var(--bone);
+      text-decoration: none;
+    }
+
+    .brand:hover { color: var(--bone); }
+
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      font-size: 15px;
+      color: var(--mist);
+    }
+
+    .site-nav a { color: var(--mist); text-decoration: none; }
+    .site-nav a:hover { color: var(--bone); }
+
+    main {
+      position: relative;
+      padding: var(--rail) 0 0 calc(var(--rail) + 8px);
+    }
+
+    .trail {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 34px;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--amber) 6%, var(--amber) 88%, transparent);
+      opacity: 0.45;
+    }
+
+    section {
+      position: relative;
+      padding-bottom: 108px;
+    }
+
+    section::before {
+      content: "";
+      position: absolute;
+      left: calc(-1 * var(--rail) - 3px);
+      top: 0.5rem;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 0 5px var(--night);
+    }
+
+    h1, h2, h3 {
+      font-family: var(--serif);
+      font-weight: 400;
+      margin: 0;
+      color: var(--bone);
+    }
+
+    h1 {
+      font-size: clamp(3.3rem, 7.2vw, 6.6rem);
+      line-height: 0.98;
+      letter-spacing: -0.035em;
+      max-width: 10.5ch;
+      margin-top: 20px;
+    }
+
+    h2 {
+      font-size: clamp(2.3rem, 4.4vw, 3.7rem);
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      max-width: 19ch;
+    }
+
+    h3 {
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+
+    p { margin: 0 0 20px; max-width: var(--measure); color: #d6dfe1; }
+
+    .context {
+      font-size: 16px;
+      color: var(--amber);
+      max-width: none;
+      margin: 0;
+    }
+
+    .lede {
+      font-size: clamp(1.25rem, 1.7vw, 1.55rem);
+      line-height: 1.48;
+      color: var(--bone);
+      max-width: 56ch;
+      margin: 30px 0 34px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 26px;
+      margin: 30px 0 50px;
+    }
+
+    .action {
+      font-size: 16px;
+      color: var(--bone);
+      text-decoration: none;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--sea);
+    }
+
+    .action:hover { color: var(--sea); }
+
+    .action-quiet { color: var(--mist); border-bottom-color: var(--faint); }
+    .action-quiet:hover { color: var(--bone); }
+
+    figure { margin: 0; }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--night-deep);
+    }
+
+    figcaption {
+      display: flex;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--mist);
+      max-width: 82ch;
+    }
+
+    figcaption .note { flex: none; color: var(--faint); white-space: nowrap; }
+
+    .hero-plate { margin-top: 0; }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 58px;
+      align-items: start;
+    }
+
+    .split p { margin-bottom: 16px; }
+
+    .quiet { color: var(--mist); }
+
+    .small {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--mist);
+      max-width: 62ch;
+    }
+
+    .mono { font-family: var(--mono); font-size: 0.88em; color: var(--mist); }
+
+    .quote {
+      font-family: var(--serif);
+      font-size: clamp(1.6rem, 2.7vw, 2.35rem);
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+      color: var(--bone);
+      max-width: 24ch;
+      margin: 34px 0 0;
+      padding-left: 24px;
+      border-left: 1px solid var(--amber);
+    }
+
+    .plate-wide { margin-top: 46px; }
+
+    .media { margin-top: 8px; }
+
+    .media video {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #000;
+    }
+
+    .media figcaption { margin-top: 14px; }
+
+    .two-up {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 42px;
+      align-items: start;
+      margin-top: 46px;
+    }
+
+    .two-up figure img { max-height: 760px; object-fit: cover; }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 28px;
+      max-width: 100%;
+    }
+
+    .section-head .side {
+      font-family: var(--serif);
+      font-size: 20px;
+      color: var(--faint);
+      max-width: 22ch;
+      text-align: right;
+      line-height: 1.3;
+      padding-top: 8px;
+    }
+
+    .section-intro { margin-top: 20px; margin-bottom: 32px; }
+
+    .prose-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 58px;
+      margin-top: 30px;
+    }
+
+    .prose-pair p:first-child { color: var(--bone); }
+
+    .facts-wrap {
+      margin-top: 36px;
+      border-top: 1px solid var(--line);
+    }
+
+    table.facts {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 16px;
+      max-width: 100%;
+    }
+
+    table.facts th, table.facts td {
+      text-align: left;
+      vertical-align: top;
+      padding: 16px 20px 16px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    table.facts th {
+      font-weight: 500;
+      color: var(--mist);
+      width: 30%;
+    }
+
+    table.facts td { color: var(--bone); }
+    table.facts tr:last-child th, table.facts tr:last-child td { border-bottom: 0; }
+
+    ul.edges {
+      list-style: none;
+      margin: 32px 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0 54px;
+      max-width: 1100px;
+    }
+
+    ul.edges li {
+      padding: 18px 0 20px;
+      border-top: 1px solid var(--line-soft);
+      color: var(--mist);
+      font-size: 16px;
+      line-height: 1.58;
+    }
+
+    ul.edges strong { display: block; color: var(--bone); font-weight: 500; margin-bottom: 5px; }
+
+    .letter {
+      border-left: 1px solid var(--amber);
+      padding: 4px 0 4px 34px;
+      margin-top: 22px;
+      max-width: 820px;
+    }
+
+    .letter p {
+      font-family: var(--serif);
+      font-size: clamp(1.3rem, 1.8vw, 1.62rem);
+      line-height: 1.45;
+      letter-spacing: -0.005em;
+      color: var(--bone);
+      max-width: 30ch;
+    }
+
+    .ask-points {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+      margin-top: 40px;
+      max-width: 1140px;
+    }
+
+    .ask-points div { border-top: 1px solid var(--line); padding-top: 16px; }
+    .ask-points h3 { font-size: 23px; margin-bottom: 8px; }
+    .ask-points p { font-size: 15px; line-height: 1.58; color: var(--mist); margin-bottom: 0; }
+
+    .install {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 58px;
+      align-items: start;
+    }
+
+    .install p { font-size: 16px; color: var(--mist); }
+
+    .install .code {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--bone);
+      background: var(--night-deep);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      white-space: nowrap;
+      margin-top: 14px;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--line);
+      margin-top: 20px;
+      padding: 34px 0 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 40px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--faint);
+    }
+
+    .site-footer p { margin: 0; max-width: 68ch; color: var(--faint); }
+    .site-footer .right { text-align: right; }
+
+    .end-mark {
+      font-family: var(--serif);
+      font-size: 26px;
+      color: var(--bone);
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 980px) {
+      :root { --rail: 0px; }
+      .page { padding: 0 24px; }
+      main { padding: 54px 0 0; }
+      .trail { display: none; }
+      section::before { display: none; }
+      .split, .prose-pair, .two-up, .install, .site-footer { grid-template-columns: 1fr; gap: 30px; }
+      .ask-points { grid-template-columns: 1fr; gap: 26px; }
+      .section-head { display: block; }
+      .section-head .side { text-align: left; margin-top: 12px; max-width: 40ch; }
+      ul.edges { grid-template-columns: 1fr; }
+      .site-footer .right { text-align: left; }
+      .site-header { align-items: flex-start; flex-direction: column; gap: 16px; }
+      .site-nav { gap: 18px; }
+      figcaption { display: block; }
+      figcaption .note { display: block; margin-top: 5px; white-space: normal; }
+      h1 { max-width: 12ch; }
+    }
+
+    @media (max-width: 560px) {
+      body { font-size: 17px; }
+      h2 { font-size: 2.15rem; }
+      h3 { font-size: 24px; }
+      .actions { align-items: flex-start; flex-direction: column; gap: 18px; }
+      .letter { padding-left: 22px; }
+      table.facts th, table.facts td { padding-right: 12px; }
+      table.facts th { width: 42%; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .trail { animation: trail-in 1.4s ease-out both; }
+      .hero h1, .hero .lede, .hero .context { animation: rise-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+      .hero .lede { animation-delay: 0.08s; }
+      .hero-plate { animation: rise-in 0.9s 0.14s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    }
+
+    @keyframes trail-in { from { transform: scaleY(0); transform-origin: top; opacity: 0; } to { transform: scaleY(1); transform-origin: top; opacity: 0.45; } }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="#top">Sillage</a>
+      <nav class="site-nav" aria-label="Page sections">
+        <a href="#idea">The idea</a>
+        <a href="#demo">The demo</a>
+        <a href="#web">Inside the web</a>
+        <a href="#proposal">The proposal</a>
+        <a href="#plugin">The plugin</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <div class="trail" aria-hidden="true"></div>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="context">An independent proposal for DeepSeek Harness</p>
+        <h1 id="hero-title">See the search behind the answer.</h1>
+        <p class="lede">Sillage turns the real trajectory of a DSH turn into a live search web — step cards, sources, and the turn's memory at its centre. It runs today as a small plugin.</p>
+        <div class="actions">
+          <a class="action" href="#demo">Watch the 30-second demo</a>
+          <a class="action action-quiet" href="PITCH.md">Read the full proposal</a>
+        </div>
+
+        <figure class="hero-plate">
+          <img src="screenshots/02-toile.png" width="1312" height="888" alt="The Sillage Toile over a real DSH turn: six step cards around a brain, source satellites, and links drawn from the trajectory.">
+          <figcaption>
+            <span>The Toile, opened over a real DSH turn. Six step cards, the source satellites, and the memory brain. This demo turn has six steps; the composer shows the turn's total.</span>
+            <span class="note">Live DSH 0.4.0-alpha.1</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="idea" aria-labelledby="idea-title">
+        <h2 id="idea-title">The answer is the last thing the agent finishes.</h2>
+        <div class="prose-pair">
+          <div>
+            <p>A DSH turn is not one message. It is a search: questions, tool calls, pages, code, memories. The chat keeps the end. The native Trajectory view keeps the order. Neither gives you the shape of the search at a glance.</p>
+            <p>Sillage is a way of reading that shape. It is built from the session DSH already records; the plugin does not write a new narrative over it.</p>
+          </div>
+          <div>
+            <p class="quiet">The current turn becomes a canvas: the visible assistant text, the concrete action, the tool calls, the sources that really appear, and the memory the turn received. Links are drawn only where the trajectory actually contains a relation.</p>
+            <p class="quote">A turn has a shape. The interface should show it.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="demo" aria-labelledby="demo-title">
+        <h2 id="demo-title">The demo.</h2>
+        <p class="section-intro">Thirty seconds, made from real captures of the plugin in DSH: the chat, the Toile, the brain radio, and the native Settings section.</p>
+        <figure class="media">
+          <video controls playsinline preload="metadata" poster="media/sillage-poster.png" width="1920" height="1080" aria-label="Sillage demo video">
+            <source src="media/sillage-demo.mp4" type="video/mp4">
+            The demo video is <a href="media/sillage-demo.mp4">media/sillage-demo.mp4</a>.
+          </video>
+          <figcaption>
+            <span>Silent, 29.5 seconds. The memory rows in the shared brain capture are blurred for privacy; the live plugin shows them.</span>
+            <span class="note">dsh-sillage v0.3.0</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="web" aria-labelledby="web-title">
+        <h2 id="web-title">Inside the web.</h2>
+        <p class="section-intro">No separate memory browser. The memory is inside the trajectory, where it can answer the question you are already asking.</p>
+
+        <h3>The brain radio</h3>
+        <p>Hover the brain and the turn's memory opens inside it. Injected memories, memory tool calls, and — when Hindsight is present — the graph nodes around the turn. The live demo shows 30 injected memories, 0 called memory tools, and 6 graph nodes. The panel labels the case where DSH had no newer turn-level block and the reading comes from the last Hindsight session memory.</p>
+        <figure class="plate-wide">
+          <img src="screenshots/03-brain-radio.png" width="1360" height="600" loading="lazy" alt="The brain radio: 30 injected memories, 0 called memory tools and 6 graph nodes; the memory rows are blurred.">
+          <figcaption>
+            <span>The brain radio. The counts are live. The memory rows are blurred in this shared copy; the plugin displays the real text locally.</span>
+            <span class="note">privacy redaction</span>
+          </figcaption>
+        </figure>
+
+        <div class="two-up">
+          <div>
+            <h3>Memory is a setting, not a dependency</h3>
+            <p>Hindsight is optional. The core Toile reads DSH's generic memory injection and memory tools. The native Settings section offers four modes: automatic, DSH only, Hindsight, or none. The Hindsight graph can be toggled separately.</p>
+            <p class="small">The reference profile used Hindsight for the demo; the same plugin loads and runs without it. In DSH-only mode the Hindsight graph and its button are hidden, and Hindsight tool calls are filtered from the memory radio.</p>
+            <figure class="media" style="margin-top: 28px;">
+              <img src="screenshots/04-settings.png" width="824" height="804" loading="lazy" alt="The Sillage Settings section in DSH with a memory source dropdown and a Hindsight graph checkbox.">
+              <figcaption><span>Settings → Sillage, a native section that reads and writes the host Config.</span></figcaption>
+            </figure>
+          </div>
+          <div>
+            <h3>The chat stays the chat</h3>
+            <p>The Toile lives beside the answer, not instead of it. A permanent Toile button sits next to the composer with the current turn's step count.</p>
+            <figure class="media">
+              <img src="screenshots/01-chat.png" width="1440" height="1000" loading="lazy" alt="A DSH chat with the Toile de recherche button next to the composer.">
+              <figcaption><span>The chat, the composer, and the permanent Toile button.</span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="working" aria-labelledby="working-title">
+        <div class="section-head">
+          <h2 id="working-title">What is already working.</h2>
+          <p class="side">Not a mockup. A bundle installed in a live DSH profile.</p>
+        </div>
+        <div class="prose-pair">
+          <div>
+            <p>The reference plugin is in a local DSH 0.4.0-alpha.1 profile as <span class="mono">dsh-sillage</span>. The Toile loads, the Settings section is native, and both memory modes were exercised in the browser.</p>
+          </div>
+          <div>
+            <p class="quiet">The demo used the user's own Hindsight session memory. Its 30 injected facts and 6 graph nodes are real; the panel marks that they are the last injection. The 11 tests cover the host Config and the package manifest. The interface checks were manual.</p>
+          </div>
+        </div>
+        <div class="facts-wrap">
+          <table class="facts">
+            <tbody>
+              <tr><th>Run in DSH</th><td>0.4.0-alpha.1; bundle installed, enabled and reloaded; no console errors, page errors or plugin warnings in the final check.</td></tr>
+              <tr><th>The Toile</th><td>6 step cards on the demo turn; the composer shows <span class="mono">tour 5 · 6 étapes</span>.</td></tr>
+              <tr><th>The brain</th><td>30 injected memories, 0 called, 6 graph nodes — a real Hindsight session-memory fallback, labelled in the panel.</td></tr>
+              <tr><th>Memory modes</th><td>Automatic, DSH only, Hindsight, None; Hindsight graph toggle; DSH-only mode verified to hide the graph and filter Hindsight tool calls.</td></tr>
+              <tr><th>Tests</th><td>11 passing: Config defaults and validation, package/manifest/renaming checks. No automated browser UI suite yet.</td></tr>
+              <tr><th>Package</th><td><span class="mono">dsh-sillage</span> v0.3.0, MIT; host Config via schemastery; one dependency; no build step.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="limits" aria-labelledby="limits-title">
+        <div class="section-head">
+          <h2 id="limits-title">Where it stops.</h2>
+          <p class="side">The limits are part of the proposal.</p>
+        </div>
+        <ul class="edges">
+          <li><strong>Six steps on the canvas.</strong> The Toile reads the last six steps of the turn; the composer shows the total. The full turn remains in the chat and the native Trajectory view.</li>
+          <li><strong>Sources are extracted, not certified.</strong> The links are grounded in the turn's text and tool calls, but their extraction is heuristic. The plugin never invents a relation; that is why the old “common theme” links were removed.</li>
+          <li><strong>Memory can be a fallback.</strong> When DSH has no turn-level block, the brain may show the last Hindsight session memory, labelled <span class="mono">dernière injection</span>. The 30/6 counts are that case.</li>
+          <li><strong>Hindsight is a profile detail.</strong> The graph panel id is configurable but profile-specific. A native integration should make it dynamic; Hindsight is one provider, not the concept.</li>
+          <li><strong>The French interface.</strong> The plugin UI and these captures are in French. This proposal is in English for review; the concept is language-neutral.</li>
+          <li><strong>One client module, manual UI checks.</strong> The 11 tests cover Config and manifest; the browser checks were manual. There is no automated UI suite yet.</li>
+          <li><strong>Narrow screens hide the cards.</strong> The narrow layout keeps the Toile button; the full canvas is the desktop presentation.</li>
+          <li><strong>Redacted memory.</strong> The shared brain captures blur the memory text; the live plugin displays it. The plugin is an independent project, not a DeepSeek product.</li>
+        </ul>
+      </section>
+
+      <section id="proposal" aria-labelledby="proposal-title">
+        <div class="section-head">
+          <h2 id="proposal-title">Make the trajectory a first-class view.</h2>
+          <p class="side">A proposal, not a demand on the DSH architecture.</p>
+        </div>
+        <div class="letter">
+          <p>We are not asking DSH to adopt a new backend. The plugin is a client module that reads the session DSH already has. We are asking for the view — and for a turn-memory surface that is not tied to one provider.</p>
+        </div>
+        <div class="ask-points">
+          <div>
+            <h3>A native Toile</h3>
+            <p>A sibling to Chat and Trajectory, or a pane opened from the turn. Same session data; no second store.</p>
+          </div>
+          <div>
+            <h3>A shared turn-memory surface</h3>
+            <p>DSH already knows what it injected and which memory tools were called. A documented interface would let views show that without privileging Hindsight.</p>
+          </div>
+          <div>
+            <h3>The brain stays in the web</h3>
+            <p>The point is not another memory browser. It is showing what the turn knew while you read what the turn did.</p>
+          </div>
+        </div>
+        <p class="section-intro" style="margin-top: 38px;">We have not found a native DSH view that treats the turn as a spatial search web with the memory at its centre. If this already exists elsewhere, we are not claiming a first. The proposal is to make this reading native to DSH.</p>
+        <p><a href="PITCH.md">Read the full proposal, including the architecture and the honest edges</a>.</p>
+      </section>
+
+      <section id="plugin" aria-labelledby="plugin-title">
+        <div class="install">
+          <div>
+            <h2 id="plugin-title">The reference plugin.</h2>
+            <p><span class="mono">dsh-sillage</span> v0.3.0 is MIT-licensed and runs in DSH 0.4.0-alpha.1. The bundle folder, tests, screenshots, video and this proposal are part of the same package.</p>
+            <p>The plugin is a working reference for the concept — not a promise that the native version should look exactly like it. The code is offered to be reviewed, adapted or taken apart.</p>
+          </div>
+          <div>
+            <p class="small">Install the local bundle in DSH: open <strong style="color: var(--bone); font-weight: 500;">Plugins</strong>, add the <span class="mono">dsh-sillage</span> folder, enable it, then reload the page. The host Config and the Settings section come with the bundle.</p>
+            <div class="code">dsh-sillage  ·  v0.3.0  ·  MIT<br>DSH ^0.4.0-alpha.1  ·  npm test</div>
+            <p class="small" style="margin-top: 14px;">The proposal page, screenshots and video are also in <span class="mono">docs/</span> inside the plugin, alongside <span class="mono">PITCH.md</span>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <div class="end-mark">Sillage</div>
+        <p>An independent proposal for DeepSeek Harness. Not affiliated with, endorsed by, or a product of DeepSeek. The reference plugin is MIT-licensed. The captures show a French interface; this proposal is in English for review.</p>
+      </div>
+      <div class="right">
+        <p>December 2026<br>Toile de recherche · turn memory<br>Made by a DSH user</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Sillage",
+    "description": "Search web of the agent trajectory and turn memory: step cards, sources, memory radio, optional Hindsight graph.",
+    "detail": "docs/DETAIL.md"
+  }
+}
