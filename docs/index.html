@@ -488,7 +488,7 @@
         <figure class="hero-plate">
           <img src="screenshots/02-toile.png" width="1312" height="888" alt="The Sillage Toile over a real DSH turn: six step cards around a brain, source satellites, and links drawn from the trajectory.">
           <figcaption>
-            <span>The Toile, opened over a real DSH turn. Six step cards, the source satellites, and the memory brain. This demo turn has six steps; the composer shows the turn's total.</span>
+            <span>The Toile over a real research turn. Six step cards, the source satellites, and the memory brain. The memory header is the fictional “Démo” demo bank (6/6); the steps, sources and question are the real research turn.</span>
             <span class="note">Live DSH 0.4.0-alpha.1</span>
           </figcaption>
         </figure>
@@ -517,7 +517,7 @@
             The demo video is <a href="media/sillage-demo.mp4">media/sillage-demo.mp4</a>.
           </video>
           <figcaption>
-            <span>Silent, 29.5 seconds. The memory rows in the shared brain capture are blurred for privacy; the live plugin shows them.</span>
+            <span>Silent, 29.5 seconds. The public memory panel uses a fictional “Démo” bank; the real research trajectory is kept. The live plugin was verified with the real Hindsight memory; those captures are private.</span>
             <span class="note">dsh-sillage v0.3.0</span>
           </figcaption>
         </figure>
@@ -528,12 +528,12 @@
         <p class="section-intro">No separate memory browser. The memory is inside the trajectory, where it can answer the question you are already asking.</p>
 
         <h3>The brain radio</h3>
-        <p>Hover the brain and the turn's memory opens inside it. Injected memories, memory tool calls, and — when Hindsight is present — the graph nodes around the turn. The live demo shows 30 injected memories, 0 called memory tools, and 6 graph nodes. The panel labels the case where DSH had no newer turn-level block and the reading comes from the last Hindsight session memory.</p>
+        <p>Hover the brain and the turn's memory opens inside it. Injected memories, memory tool calls, and — when Hindsight is present — the graph nodes around the turn. The public capture uses the fictional “Démo” bank: 6 injected notes, 0 called memory tools, 6 graph nodes. The live plugin was verified with the real Hindsight session memory (30/0/6), where the panel labels the fallback <span class="mono">dernière injection</span>.</p>
         <figure class="plate-wide">
-          <img src="screenshots/03-brain-radio.png" width="1360" height="600" loading="lazy" alt="The brain radio: 30 injected memories, 0 called memory tools and 6 graph nodes; the memory rows are blurred.">
+          <img src="screenshots/03-brain-radio.png" width="1360" height="600" loading="lazy" alt="The brain radio using a fictional Démo memory bank: 6 injected notes, 0 called memory tools and 6 graph nodes.">
           <figcaption>
-            <span>The brain radio. The counts are live. The memory rows are blurred in this shared copy; the plugin displays the real text locally.</span>
-            <span class="note">privacy redaction</span>
+            <span>The brain radio. The “Démo” memory is fictional demo data; the trajectory is the real research turn. The live plugin displays the session’s real memory locally.</span>
+            <span class="note">fictional demo bank</span>
           </figcaption>
         </figure>
 
@@ -568,7 +568,7 @@
             <p>The reference plugin is in a local DSH 0.4.0-alpha.1 profile as <span class="mono">dsh-sillage</span>. The Toile loads, the Settings section is native, and both memory modes were exercised in the browser.</p>
           </div>
           <div>
-            <p class="quiet">The demo used the user's own Hindsight session memory. Its 30 injected facts and 6 graph nodes are real; the panel marks that they are the last injection. The 11 tests cover the host Config and the package manifest. The interface checks were manual.</p>
+            <p class="quiet">The public demo uses a fictional “Démo” memory bank: 6 injected notes, 6 graph nodes, on the real research trajectory. The live plugin was also verified with the user’s real Hindsight session memory — 30 injected facts and 6 graph nodes, marked as the last injection. The 11 tests cover the host Config and the package manifest. The interface checks were manual.</p>
           </div>
         </div>
         <div class="facts-wrap">
@@ -576,7 +576,7 @@
             <tbody>
               <tr><th>Run in DSH</th><td>0.4.0-alpha.1; bundle installed, enabled and reloaded; no console errors, page errors or plugin warnings in the final check.</td></tr>
               <tr><th>The Toile</th><td>6 step cards on the demo turn; the composer shows <span class="mono">tour 5 · 6 étapes</span>.</td></tr>
-              <tr><th>The brain</th><td>30 injected memories, 0 called, 6 graph nodes — a real Hindsight session-memory fallback, labelled in the panel.</td></tr>
+              <tr><th>The brain</th><td>Public demo: fictional “Démo” bank, 6 injected / 0 called / 6 graph. Live verification: real Hindsight session-memory fallback, 30 / 0 / 6, labelled in the panel.</td></tr>
               <tr><th>Memory modes</th><td>Automatic, DSH only, Hindsight, None; Hindsight graph toggle; DSH-only mode verified to hide the graph and filter Hindsight tool calls.</td></tr>
               <tr><th>Tests</th><td>11 passing: Config defaults and validation, package/manifest/renaming checks. No automated browser UI suite yet.</td></tr>
               <tr><th>Package</th><td><span class="mono">dsh-sillage</span> v0.3.0, MIT; host Config via schemastery; one dependency; no build step.</td></tr>
@@ -593,12 +593,12 @@
         <ul class="edges">
           <li><strong>Six steps on the canvas.</strong> The Toile reads the last six steps of the turn; the composer shows the total. The full turn remains in the chat and the native Trajectory view.</li>
           <li><strong>Sources are extracted, not certified.</strong> The links are grounded in the turn's text and tool calls, but their extraction is heuristic. The plugin never invents a relation; that is why the old “common theme” links were removed.</li>
-          <li><strong>Memory can be a fallback.</strong> When DSH has no turn-level block, the brain may show the last Hindsight session memory, labelled <span class="mono">dernière injection</span>. The 30/6 counts are that case.</li>
+          <li><strong>Memory can be a fallback.</strong> When DSH has no turn-level block, the brain may show the last Hindsight session memory, labelled <span class="mono">dernière injection</span>. The live verification’s 30/6 counts are that case; the public demo’s 6/0/6 counts are fictional “Démo” data.</li>
           <li><strong>Hindsight is a profile detail.</strong> The graph panel id is configurable but profile-specific. A native integration should make it dynamic; Hindsight is one provider, not the concept.</li>
           <li><strong>The French interface.</strong> The plugin UI and these captures are in French. This proposal is in English for review; the concept is language-neutral.</li>
           <li><strong>One client module, manual UI checks.</strong> The 11 tests cover Config and manifest; the browser checks were manual. There is no automated UI suite yet.</li>
           <li><strong>Narrow screens hide the cards.</strong> The narrow layout keeps the Toile button; the full canvas is the desktop presentation.</li>
-          <li><strong>Redacted memory.</strong> The shared brain captures blur the memory text; the live plugin displays it. The plugin is an independent project, not a DeepSeek product.</li>
+          <li><strong>Demo memory.</strong> The public brain captures use a fictional “Démo” bank and the real research trajectory; the live plugin displays the session’s real memory. The real captures remain private. The plugin is an independent project, not a DeepSeek product.</li>
         </ul>
       </section>
 

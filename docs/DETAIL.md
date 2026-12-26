@@ -28,7 +28,7 @@ The host Config is `memorySource`, `hindsightGraph`, `hindsightPanelId`, declare
 
 The core Toile reads the generic DSH memory injection and memory tool calls. The Hindsight graph is an optional adapter. In automatic mode the plugin probes the local Hindsight graph API; a profile without Hindsight gets silent failed probes, not an error. In `DSH only` and `None` modes, no Hindsight APIs are called.
 
-When DSH has no newer turn-level block and Hindsight is enabled, the brain can show the last Hindsight session memory; the panel labels it `dernière injection`. The memory text is blurred in the shared screenshots for privacy; the live plugin shows the real text.
+When DSH has no newer turn-level block and Hindsight is enabled, the brain can show the last Hindsight session memory; the panel labels it `dernière injection`. The public brain screenshots use a fictional “Démo” memory bank (6/0/6); the live plugin shows the session’s real memory. The live verification used the real Hindsight fallback (30/0/6).
 
 ## Limits
 
