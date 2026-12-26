@@ -68,4 +68,6 @@ npm test
 
 Sillage is an independent proposal, not a DeepSeek product. We have not found a native DSH view that treats the turn as a spatial search web with its memory at the centre; the [full proposal](docs/PITCH.md) sets out what native integration could look like, the architecture already in place, and the limits. The [presentation page](docs/index.html) and the [30-second demo](docs/media/sillage-demo.mp4) are built from real captures of the plugin in DSH.
 
+The public discussion is [DeepSeek Harness Discussions #16668](https://github.com/deepseek-ai/deepseek-harness/discussions/16668).
+
 MIT licensed. Built by a DSH user.

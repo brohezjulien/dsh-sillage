@@ -98,4 +98,6 @@ The reference plugin is ready to be reviewed, run, adapted, or ignored. If the d
 
 The full presentation page is [index.html](index.html). The screenshots and video are in `screenshots/` and `media/`.
 
+The public discussion is [DeepSeek Harness Discussions #16668](https://github.com/deepseek-ai/deepseek-harness/discussions/16668).
+
 — The Sillage author, a DSH user, December 2026
